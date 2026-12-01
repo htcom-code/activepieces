@@ -1,0 +1,82 @@
+name: Fork GHCR Image
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, branch or tag to build (defaults to the selected branch)
+        required: false
+        type: string
+
+concurrency:
+  group: fork-ghcr-image-${{ inputs.ref || github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    if: github.repository == 'htcom-code/activepieces'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker system prune -af
+          df -h /
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Resolve commit
+        id: commit
+        run: |
+          SHA="$(git rev-parse HEAD)"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "short=${SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: ${{ steps.commit.outputs.image }}:${{ steps.commit.outputs.short }}
+          labels: |
+            org.opencontainers.image.revision=${{ steps.commit.outputs.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=fork-ghcr-image
+          cache-to: type=gha,mode=max,scope=fork-ghcr-image
+
+      - name: Verify revision label
+        env:
+          IMAGE: ${{ steps.commit.outputs.image }}:${{ steps.commit.outputs.short }}
+          EXPECTED: ${{ steps.commit.outputs.sha }}
+        run: |
+          docker pull "$IMAGE"
+          ACTUAL="$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE")"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::revision label is '$ACTUAL', expected '$EXPECTED'"
+            exit 1
+          fi
+          echo "### $IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          echo "revision: \`$EXPECTED\`" >> "$GITHUB_STEP_SUMMARY"
