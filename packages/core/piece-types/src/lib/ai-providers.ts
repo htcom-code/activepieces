@@ -36,7 +36,12 @@ export const BedrockProviderAuthConfig = z.object({
 })
 export type BedrockProviderAuthConfig = z.infer<typeof BedrockProviderAuthConfig>
 
-const AnthropicProviderConfig = z.object({})
+const AnthropicProviderConfig = z.object({
+    workspaceId: z.pipe(
+        z.transform((v) => (typeof v === 'string' && v.trim().length === 0 ? undefined : v)),
+        z.optional(z.string()),
+    ),
+})
 const ActivePiecesProviderConfig = z.object({})
 const GoogleProviderConfig = z.object({})
 const OpenAIProviderConfig = z.object({})

@@ -2385,6 +2385,8 @@
   "Responses": "Responses",
   "Custom headers": "사용자 지정 헤더",
   "Extra headers sent with every request, such as a tenant id.": "테넌트 ID처럼 모든 요청과 함께 전송되는 추가 헤더입니다.",
+  "Workspace ID": "워크스페이스 ID",
+  "Only needed for an API key that is not scoped to a workspace. Leave empty for a workspace key.": "워크스페이스에 속하지 않은 API 키를 쓸 때만 입력합니다. 워크스페이스 키라면 비워 두세요.",
   "Resource name": "리소스 이름",
   "The name of your Azure OpenAI resource, the part before .openai.azure.com.": "Azure OpenAI 리소스의 이름이며 .openai.azure.com 앞부분입니다.",
   "API version": "API 버전",

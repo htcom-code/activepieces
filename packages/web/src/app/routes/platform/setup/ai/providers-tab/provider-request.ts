@@ -92,8 +92,14 @@ function buildCreateRequest({
         },
         auth: { apiKey: value('apiKey') },
       };
-    case AIProviderName.OPENAI:
     case AIProviderName.ANTHROPIC:
+      return {
+        provider,
+        displayName,
+        config: { workspaceId: optional('workspaceId') },
+        auth: { apiKey: value('apiKey') },
+      };
+    case AIProviderName.OPENAI:
     case AIProviderName.GOOGLE:
     case AIProviderName.OPENROUTER:
     case AIProviderName.MISTRAL:

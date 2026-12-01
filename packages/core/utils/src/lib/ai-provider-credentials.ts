@@ -56,7 +56,9 @@ export type MistralProviderAuthConfig = z.infer<typeof MistralProviderAuthConfig
 export const CohereProviderAuthConfig = BaseAIProviderAuthConfig
 export type CohereProviderAuthConfig = z.infer<typeof CohereProviderAuthConfig>
 
-export const AnthropicProviderConfig = z.object({})
+export const AnthropicProviderConfig = z.object({
+    workspaceId: z.string().optional().transform((v) => (v?.trim().length === 0 ? undefined : v)),
+})
 export type AnthropicProviderConfig = z.infer<typeof AnthropicProviderConfig>
 
 export const ActivePiecesProviderConfig = z.object({})
