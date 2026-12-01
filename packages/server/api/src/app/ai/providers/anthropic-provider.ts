@@ -19,7 +19,7 @@ export const anthropicProvider: AIProviderStrategy<AnthropicProviderAuthConfig, 
                 ...workspaceHeaders({ workspaceId: config.workspaceId }),
             },
         }))
-        if (!isNil(error)) {
+        if (error !== null) {
             throw workspaceProblem({ error, workspaceId: config.workspaceId }) ?? error
         }
 
