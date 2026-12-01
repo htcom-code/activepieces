@@ -18,6 +18,7 @@ const VERTEX_MAAS_SUFFIX = '-maas'
 const VERTEX_ANTHROPIC_PREFIX = 'claude'
 const MISTRAL_BASE_URL = 'https://api.mistral.ai/v1'
 const AUTHORIZATION_HEADER = 'authorization'
+const ANTHROPIC_WORKSPACE_HEADER = 'anthropic-workspace-id'
 
 export function createLanguageModel({ credentials, modelId, options = {} }: CreateLanguageModelParams): LanguageModel {
     const observed = spreadIfDefined('fetch', observedProviderFetch(options.onOutcome))
@@ -28,7 +29,8 @@ export function createLanguageModel({ credentials, modelId, options = {} }: Crea
         }
         case AIProviderName.ANTHROPIC: {
             const { apiKey } = credentials.auth
-            return createAnthropic({ apiKey, ...observed })(modelId)
+            const { workspaceId } = credentials.config
+            return createAnthropic({ apiKey, ...spreadIfDefined('headers', anthropicWorkspaceHeaders({ workspaceId })), ...observed })(modelId)
         }
         case AIProviderName.GOOGLE: {
             const { apiKey } = credentials.auth
@@ -178,6 +180,13 @@ function parseServiceAccount(serviceAccountJson: string): { client_email?: strin
         client_email: typeof clientEmail === 'string' ? clientEmail : undefined,
         private_key: typeof privateKey === 'string' ? privateKey.replace(/\\n/g, '\n') : undefined,
     }
+}
+
+function anthropicWorkspaceHeaders({ workspaceId }: { workspaceId: string | undefined }): Record<string, string> | undefined {
+    if (isNil(workspaceId) || workspaceId.trim().length === 0) {
+        return undefined
+    }
+    return { [ANTHROPIC_WORKSPACE_HEADER]: workspaceId.trim() }
 }
 
 function stripDefaultAuthorization({ headers, delegate }: {

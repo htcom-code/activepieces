@@ -206,6 +206,26 @@ describe('createLanguageModel', () => {
         expect(nvidia.url).toBe('https://integrate.api.nvidia.com/v1/chat/completions')
     })
 
+    describe('Anthropic workspace', () => {
+        const anthropicWith = (config: Record<string, unknown>) => createLanguageModel({
+            credentials: aiProviderCredentials({ provider: AIProviderName.ANTHROPIC, auth: { apiKey: 'test-key' }, config }),
+            modelId: 'some-model-id',
+        })
+
+        it('sends the workspace id header for a key that is not scoped to a workspace', async () => {
+            const request = await generateHi(anthropicWith({ workspaceId: ' wrkspc_123 ' }))
+
+            expect(request.headers.get('anthropic-workspace-id')).toBe('wrkspc_123')
+            expect(request.headers.get('x-api-key')).toBe('test-key')
+        })
+
+        it.each([{}, { workspaceId: '' }, { workspaceId: '   ' }])('leaves the header out when no workspace id is set (%o)', async (config) => {
+            const request = await generateHi(anthropicWith(config))
+
+            expect(request.headers.has('anthropic-workspace-id')).toBe(false)
+        })
+    })
+
     describe('Cohere, on its native v2 chat API', () => {
         const sendToCohere = (toolChoice: Parameters<ReturnType<typeof createLanguageModel>['doGenerate']>[0]['toolChoice']) => {
             const model = buildFor(AIProviderName.COHERE)

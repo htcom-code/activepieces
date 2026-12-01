@@ -2385,6 +2385,8 @@
   "Responses": "Responses",
   "Custom headers": "Custom headers",
   "Extra headers sent with every request, such as a tenant id.": "Extra headers sent with every request, such as a tenant id.",
+  "Workspace ID": "Workspace ID",
+  "Only needed for an API key that is not scoped to a workspace. Leave empty for a workspace key.": "Only needed for an API key that is not scoped to a workspace. Leave empty for a workspace key.",
   "Resource name": "Resource name",
   "The name of your Azure OpenAI resource, the part before .openai.azure.com.": "The name of your Azure OpenAI resource, the part before .openai.azure.com.",
   "API version": "API version",

@@ -9,6 +9,8 @@ function fieldsOf({
   provider: AIProviderName;
 }): CredentialField[] {
   switch (provider) {
+    case AIProviderName.ANTHROPIC:
+      return anthropicFields();
     case AIProviderName.AZURE:
       return azureFields();
     case AIProviderName.BEDROCK:
@@ -131,6 +133,22 @@ function openAiCompatibleFields({
   return fields.filter((field) =>
     withApiStyle ? field.key !== 'typedModels' : field.key !== 'apiStyle',
   );
+}
+
+function anthropicFields(): CredentialField[] {
+  return [
+    apiKeyField(),
+    {
+      key: 'workspaceId',
+      label: t('Workspace ID'),
+      placeholder: 'wrkspc_************************',
+      optional: true,
+      advanced: true,
+      help: t(
+        'Only needed for an API key that is not scoped to a workspace. Leave empty for a workspace key.',
+      ),
+    },
+  ];
 }
 
 function azureFields(): CredentialField[] {
