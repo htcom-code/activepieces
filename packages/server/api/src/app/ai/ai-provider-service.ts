@@ -24,7 +24,7 @@ import { AiToolConfigEntity } from './ai-tool-config-entity'
 import { aiUsageHooks } from './ai-usage-hooks'
 import { platformModelTierService } from './platform-model-tier-service'
 import { aiProviders } from './providers'
-import { ModelSyncMode } from './providers/ai-provider'
+import { ModelSyncMode, ModelTestResult, SuggestedModel } from './providers/ai-provider'
 
 const aiProviderRepo = repoFactory<AIProviderSchema>(AIProviderEntity)
 
@@ -117,19 +117,27 @@ export const aiProviderService = (log: FastifyBaseLogger) => ({
         return fetchModels({ aiProvider, platformId, log })
     },
 
-    async suggestModelsForConfig({ platformId, configId }: { platformId: PlatformId, configId: string }): Promise<string[]> {
+    async suggestModelsForConfig({ platformId, configId }: { platformId: PlatformId, configId: string }): Promise<SuggestedModel[]> {
         const aiProvider = await getRowByIdOrThrow({ platformId, configId })
         const strategy = aiProviders[aiProvider.provider]
         if (isNil(strategy.suggestModels)) {
             return []
         }
         const auth = await decryptRowAuth({ aiProvider, platformId, log })
-        const { data, error } = await tryCatch(async () => strategy.suggestModels?.(auth, aiProvider.config))
-        if (!isNil(error)) {
-            log.warn({ error, providerId: aiProvider.id }, '[aiProviderService#suggestModelsForConfig] could not fetch model suggestions')
-            return []
+        return strategy.suggestModels(auth, aiProvider.config)
+    },
+
+    async testModelForConfig({ platformId, configId, modelId }: { platformId: PlatformId, configId: string, modelId: string }): Promise<ModelTestResult> {
+        const aiProvider = await getRowByIdOrThrow({ platformId, configId })
+        const strategy = aiProviders[aiProvider.provider]
+        if (isNil(strategy.testModel)) {
+            throw new ActivepiecesError({
+                code: ErrorCode.VALIDATION,
+                params: { message: `${strategy.name} keys cannot test a model from here` },
+            })
         }
-        return data ?? []
+        const auth = await decryptRowAuth({ aiProvider, platformId, log })
+        return strategy.testModel(auth, aiProvider.config, modelId)
     },
 
     async create(platformId: PlatformId, request: CreateAIProviderRequest): Promise<AIProviderWithoutSensitiveData> {
@@ -395,7 +403,10 @@ export const aiProviderService = (log: FastifyBaseLogger) => ({
             return aiProvider.status
         }
         const auth = await decryptRowAuth({ aiProvider, platformId, log })
-        const { error } = await tryCatch(() => aiProviders[aiProvider.provider].validateConnection(auth, aiProvider.config, log))
+        const strategy = aiProviders[aiProvider.provider]
+        const { error } = await tryCatch(() => isNil(strategy.checkConnection)
+            ? strategy.validateConnection(auth, aiProvider.config, log)
+            : strategy.checkConnection(auth, aiProvider.config))
         const signal = isNil(error) ? { statusCode: 200 } : toProviderOutcomeSignal(error)
         const recorded = await aiProviderHealth(log).record({ platformId, providerId, signal, throttled: false, expectVersion: expectVersion ?? aiProvider.statusVersion })
         return recorded ?? (await getRowByIdOrThrow({ platformId, configId: providerId })).status

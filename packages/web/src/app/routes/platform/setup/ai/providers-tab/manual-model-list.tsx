@@ -1,7 +1,7 @@
 import { AIProviderModelType, ProviderModelConfig } from '@activepieces/shared';
 import { t } from 'i18next';
 import { Plus, X } from 'lucide-react';
-import { useId, useState } from 'react';
+import { ReactNode, useId, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,11 +18,13 @@ export function ManualModelList({
   models,
   suggestedModelIds = [],
   tiersByModel = new Map(),
+  rowAction,
   onChange,
 }: {
   models: ProviderModelConfig[];
   suggestedModelIds?: string[];
   tiersByModel?: Map<string, string[]>;
+  rowAction?: (model: ProviderModelConfig) => ReactNode;
   onChange: (models: ProviderModelConfig[]) => void;
 }) {
   const suggestionListId = useId();
@@ -112,6 +114,7 @@ export function ManualModelList({
                   })}
                 </Badge>
               )}
+              {rowAction?.(model)}
               <button
                 type="button"
                 title={t('Model Type')}

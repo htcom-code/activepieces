@@ -34,6 +34,13 @@ export const aiProviderController: FastifyPluginAsyncZod = async (app) => {
             configId: request.params.id,
         })
     })
+    app.post('/configs/:id/test-model', TestModelForConfig, async (request) => {
+        return aiProviderService(app.log).testModelForConfig({
+            platformId: request.principal.platform.id,
+            configId: request.params.id,
+            modelId: request.body.modelId,
+        })
+    })
     app.get('/tiers', ListModelTiers, async () => ({
         flow: modelTierCatalog.current('flow'),
         chat: modelTierCatalog.current('chat'),
@@ -140,12 +147,41 @@ const ListSuggestedModelsForConfig = {
     schema: {
         tags: ['ai-providers'],
         security: [SERVICE_KEY_SECURITY_OPENAPI],
-        description: 'Suggest model ids for a key whose provider has no model list (Other, OpenAI compatible).',
+        description: 'List the chat models the server of an OpenAI-compatible key offers, read from its /models endpoint, with the shutdown date when the server announces one. Answers 409 (VALIDATION) with the reason when the server cannot be listed, so it also tests the connection.',
         params: z.object({
             id: z.string(),
         }),
         response: {
-            [StatusCodes.OK]: z.array(z.string()),
+            [StatusCodes.OK]: z.array(z.object({
+                id: z.string(),
+                shutdownDate: z.string().optional(),
+            })),
+        },
+    },
+}
+
+const TestModelForConfig = {
+    config: {
+        security: securityAccess.platformAdminOnly([PrincipalType.USER, PrincipalType.SERVICE]),
+    },
+    schema: {
+        tags: ['ai-providers'],
+        security: [SERVICE_KEY_SECURITY_OPENAPI],
+        description: 'Send one short prompt to a model through an OpenAI-compatible key, the way generation sends it, and report whether it answered. A failed model is a result (ok: false), not an error.',
+        params: z.object({
+            id: z.string(),
+        }),
+        body: z.object({
+            modelId: z.string().min(1),
+        }),
+        response: {
+            [StatusCodes.OK]: z.object({
+                ok: z.boolean(),
+                latencyMs: z.number(),
+                reply: z.string().optional(),
+                statusCode: z.number().optional(),
+                message: z.string().optional(),
+            }),
         },
     },
 }
