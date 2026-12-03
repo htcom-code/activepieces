@@ -140,7 +140,7 @@ const ListSuggestedModelsForConfig = {
     schema: {
         tags: ['ai-providers'],
         security: [SERVICE_KEY_SECURITY_OPENAPI],
-        description: 'List the chat model ids the server of an OpenAI-compatible key offers, read from its /models endpoint. Answers 400 with the reason when the server cannot be listed, so it also tests the connection.',
+        description: 'List the chat model ids the server of an OpenAI-compatible key offers, read from its /models endpoint. Answers 409 (VALIDATION) with the reason when the server cannot be listed, so it also tests the connection.',
         params: z.object({
             id: z.string(),
         }),
