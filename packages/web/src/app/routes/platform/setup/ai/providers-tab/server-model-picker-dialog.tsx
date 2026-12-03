@@ -1,3 +1,4 @@
+import { isNil } from '@activepieces/shared';
 import { useQuery } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { CircleAlert, CircleCheck, RefreshCw } from 'lucide-react';
@@ -37,7 +38,7 @@ export function ServerModelPickerDialog({
   const [picked, setPicked] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const {
-    data: serverModelIds = [],
+    data: serverModels = [],
     error,
     isError,
     isFetching,
@@ -52,6 +53,12 @@ export function ServerModelPickerDialog({
   });
 
   const term = search.trim().toLowerCase();
+  const serverModelIds = serverModels.map((model) => model.id);
+  const shutdownDates = new Map(
+    serverModels.flatMap((model) =>
+      isNil(model.shutdownDate) ? [] : [[model.id, model.shutdownDate]],
+    ),
+  );
   const shownIds = serverModelIds.filter((modelId) =>
     modelId.toLowerCase().includes(term),
   );
@@ -166,6 +173,13 @@ export function ServerModelPickerDialog({
                               </p>
                             </TextWithTooltip>
                           </div>
+                          {shutdownDates.has(modelId) && (
+                            <span className="shrink-0 text-xs text-warning-11">
+                              {t('Shuts down {date}', {
+                                date: shutdownDates.get(modelId),
+                              })}
+                            </span>
+                          )}
                           {added && (
                             <Badge variant="outline" className="shrink-0">
                               {t('Added')}

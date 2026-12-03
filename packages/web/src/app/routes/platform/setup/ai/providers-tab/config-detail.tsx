@@ -68,6 +68,7 @@ import { AiCenterTrail } from '../components/ai-center-trail';
 import { KeyModelList } from './key-model-list';
 import { KeyStatusBadge } from './key-status';
 import { ManualModelList } from './manual-model-list';
+import { ModelTestButton } from './model-test-button';
 import { ProjectSelectionPanel } from './project-selection-panel';
 import { providerCredentials } from './provider-credentials';
 import { ProviderLogo } from './provider-logo';
@@ -132,7 +133,7 @@ export function ConfigDetail({
     queryFn: () => aiProviderApi.listModelsForConfig(config.id),
     enabled: !manualModels,
   });
-  const { data: suggestedModelIds = [] } = useQuery({
+  const { data: suggestedModels = [] } = useQuery({
     queryKey: [...aiProviderKeys.configModels(config.id), 'suggested'],
     queryFn: () => aiProviderApi.listSuggestedModelsForConfig(config.id),
     enabled: manualModels,
@@ -339,8 +340,18 @@ export function ConfigDetail({
               )}
               <ManualModelList
                 models={draft.models}
-                suggestedModelIds={suggestedModelIds}
+                suggestedModelIds={suggestedModels.map((model) => model.id)}
                 tiersByModel={tiersByModel}
+                rowAction={
+                  listsServerModels
+                    ? (model) => (
+                        <ModelTestButton
+                          configId={config.id}
+                          modelId={model.modelId}
+                        />
+                      )
+                    : undefined
+                }
                 onChange={(models) => setDraft({ ...draft, models })}
               />
             </SettingsPanel>

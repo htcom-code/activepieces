@@ -4118,5 +4118,10 @@
   "There is nothing to pick from. Add the model ids by hand instead.": "고를 수 있는 모델이 없습니다. 모델 ID를 직접 입력해 추가하세요.",
   "No models match your search.": "검색과 일치하는 모델이 없습니다.",
   "Test again": "다시 테스트",
-  "addPickedModelsCount": "{count, plural, =0 {모델 추가} other {모델 #개 추가}}"
+  "addPickedModelsCount": "{count, plural, =0 {모델 추가} other {모델 #개 추가}}",
+  "Test": "테스트",
+  "Answered in {seconds}s: {reply}": "{seconds}초 만에 응답: {reply}",
+  "Could not run the model test.": "모델 테스트를 실행하지 못했습니다.",
+  "The model did not answer.": "모델이 응답하지 않았습니다.",
+  "Shuts down {date}": "{date} 종료 예정"
 }

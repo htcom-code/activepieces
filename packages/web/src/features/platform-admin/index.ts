@@ -1,4 +1,5 @@
 export { aiProviderApi } from './api/ai-provider-api';
+export type { ModelTestResult, SuggestedModel } from './api/ai-provider-api';
 export { platformModelTierApi } from './api/platform-model-tier-api';
 export { aiToolConfigApi } from './api/ai-tool-config-api';
 export { analyticsApi } from './api/analytics-api';

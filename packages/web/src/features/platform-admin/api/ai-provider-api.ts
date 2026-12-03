@@ -26,8 +26,20 @@ export const aiProviderApi = {
     );
   },
   listSuggestedModelsForConfig(configId: string) {
-    return api.get<string[]>(
+    return api.get<SuggestedModel[]>(
       `/v1/ai-providers/configs/${configId}/suggested-models`,
+    );
+  },
+  testModelForConfig({
+    configId,
+    modelId,
+  }: {
+    configId: string;
+    modelId: string;
+  }) {
+    return api.post<ModelTestResult>(
+      `/v1/ai-providers/configs/${configId}/test-model`,
+      { modelId },
     );
   },
   listPlatformModelOptions({ surface }: { surface: ModelOptionsSurface }) {
@@ -74,4 +86,17 @@ export const aiProviderApi = {
   delete(providerId: string): Promise<void> {
     return api.delete(`/v1/ai-providers/${providerId}`);
   },
+};
+
+export type SuggestedModel = {
+  id: string;
+  shutdownDate?: string;
+};
+
+export type ModelTestResult = {
+  ok: boolean;
+  latencyMs: number;
+  reply?: string;
+  statusCode?: number;
+  message?: string;
 };
