@@ -1,10 +1,11 @@
-import { AIProviderModelType, isNil, OpenAICompatibleProviderConfig } from '@activepieces/shared'
+import { ActivepiecesError, AIProviderModelType, isNil, OpenAICompatibleProviderConfig } from '@activepieces/shared'
+import { AxiosError, AxiosHeaders } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { mockRequest } = vi.hoisted(() => ({ mockRequest: vi.fn() }))
+const { mockRequest, mockIsSsrfFilterError } = vi.hoisted(() => ({ mockRequest: vi.fn(), mockIsSsrfFilterError: vi.fn() }))
 
 vi.mock('@activepieces/server-utils', () => ({
-    safeHttp: { axios: { request: mockRequest } },
+    safeHttp: { axios: { request: mockRequest }, isSsrfFilterError: mockIsSsrfFilterError },
 }))
 
 import { litellmProvider, openAICompatibleProvider } from '../../../../../src/app/ai/providers/openai-compatible-gateway-provider'
@@ -31,6 +32,8 @@ function suggest(overrides: Partial<OpenAICompatibleProviderConfig> = {}): Promi
 describe('openAICompatibleProvider.suggestModels', () => {
     beforeEach(() => {
         mockRequest.mockReset()
+        mockIsSsrfFilterError.mockReset()
+        mockIsSsrfFilterError.mockReturnValue(false)
     })
 
     it('asks the server for its models with the same headers chat calls send', async () => {
@@ -68,6 +71,42 @@ describe('openAICompatibleProvider.suggestModels', () => {
         await expect(suggest()).resolves.toEqual(['llama-4', 'qwen3-32b'])
     })
 
+    it.each([
+        { status: 401, reason: 'rejected the API key' },
+        { status: 403, reason: 'rejected the API key' },
+        { status: 404, reason: 'has no model list at https://llm.example.com/v1/models' },
+        { status: 500, reason: 'answered HTTP 500' },
+    ])('explains an HTTP $status instead of returning nothing', async ({ status, reason }) => {
+        mockRequest.mockRejectedValue(httpError(status))
+
+        await expect(suggest()).rejects.toSatisfy(validationErrorContaining(reason))
+    })
+
+    it('explains a request blocked as a private address', async () => {
+        mockRequest.mockRejectedValue(new Error('blocked'))
+        mockIsSsrfFilterError.mockReturnValue(true)
+
+        await expect(suggest()).rejects.toSatisfy(validationErrorContaining('AP_SSRF_ALLOW_LIST'))
+    })
+
+    it('explains a server that cannot be reached', async () => {
+        mockRequest.mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+        await expect(suggest()).rejects.toSatisfy(validationErrorContaining('Could not reach https://llm.example.com/v1/: connect ECONNREFUSED'))
+    })
+
+    it('explains an answer that is not an OpenAI model list', async () => {
+        mockRequest.mockResolvedValue({ data: '<html>login</html>' })
+
+        await expect(suggest()).rejects.toSatisfy(validationErrorContaining('did not answer with an OpenAI model list'))
+    })
+
+    it('returns an empty list when the server lists no chat models', async () => {
+        respondWith(['text-embedding-3-small'])
+
+        await expect(suggest()).resolves.toEqual([])
+    })
+
     it('does not change the models the key actually offers', async () => {
         respondWith(['llama-4'])
 
@@ -81,6 +120,7 @@ describe('openAICompatibleProvider.suggestModels', () => {
 describe('litellmProvider.suggestModels', () => {
     beforeEach(() => {
         mockRequest.mockReset()
+        mockIsSsrfFilterError.mockReturnValue(false)
     })
 
     it.each([
@@ -101,3 +141,17 @@ describe('litellmProvider.suggestModels', () => {
         expect(Object.fromEntries(Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value]))).toEqual(expected)
     })
 })
+
+function httpError(status: number): AxiosError {
+    return new AxiosError(`Request failed with status code ${status}`, 'ERR_BAD_RESPONSE', undefined, undefined, {
+        status,
+        statusText: '',
+        headers: {},
+        config: { headers: new AxiosHeaders() },
+        data: {},
+    })
+}
+
+function validationErrorContaining(text: string): (error: unknown) => boolean {
+    return (error: unknown) => error instanceof ActivepiecesError && JSON.stringify(error.error.params).includes(text)
+}
