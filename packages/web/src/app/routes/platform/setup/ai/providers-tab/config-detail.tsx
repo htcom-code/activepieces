@@ -16,7 +16,7 @@ import {
 } from '@activepieces/shared';
 import { useQuery } from '@tanstack/react-query';
 import { t } from 'i18next';
-import { KeyRound, RefreshCw, Trash2 } from 'lucide-react';
+import { KeyRound, ListPlus, RefreshCw, Trash2 } from 'lucide-react';
 import { ReactNode, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -71,6 +71,7 @@ import { ManualModelList } from './manual-model-list';
 import { ProjectSelectionPanel } from './project-selection-panel';
 import { providerCredentials } from './provider-credentials';
 import { ProviderLogo } from './provider-logo';
+import { ServerModelPickerDialog } from './server-model-picker-dialog';
 
 export function ConfigDetail({
   config,
@@ -99,6 +100,7 @@ export function ConfigDetail({
 }) {
   const [draft, setDraft] = useState<ConfigDraft>(draftOf(config));
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [serverModelsOpen, setServerModelsOpen] = useState(false);
   const [scopeImpact, setScopeImpact] = useState<KeyScopeImpact[]>([]);
   const { data: tiers } = platformModelTierQueries.useAdminList();
   const { data: allConfigs, refetch: refetchConfigs } =
@@ -134,7 +136,26 @@ export function ConfigDetail({
     queryKey: [...aiProviderKeys.configModels(config.id), 'suggested'],
     queryFn: () => aiProviderApi.listSuggestedModelsForConfig(config.id),
     enabled: manualModels,
+    retry: false,
   });
+  const listsServerModels = config.provider === AIProviderName.CUSTOM;
+  const addServerModels = (modelIds: string[]) =>
+    setDraft({
+      ...draft,
+      models: [
+        ...draft.models,
+        ...modelIds
+          .filter(
+            (modelId) =>
+              !draft.models.some((model) => model.modelId === modelId),
+          )
+          .map((modelId) => ({
+            modelId,
+            modelName: modelId,
+            modelType: AIProviderModelType.TEXT,
+          })),
+      ],
+    });
   const selectableModels = [
     ...models,
     ...draft.modelIds
@@ -294,7 +315,28 @@ export function ConfigDetail({
               <PanelHeader
                 title={t('Models')}
                 description={t('Model ids exposed through this key.')}
+                action={
+                  listsServerModels && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setServerModelsOpen(true)}
+                    >
+                      <ListPlus className="size-4" />
+                      {t('Load models from server')}
+                    </Button>
+                  )
+                }
               />
+              {listsServerModels && (
+                <ServerModelPickerDialog
+                  configId={config.id}
+                  open={serverModelsOpen}
+                  onOpenChange={setServerModelsOpen}
+                  addedModelIds={draft.models.map((model) => model.modelId)}
+                  onAdd={addServerModels}
+                />
+              )}
               <ManualModelList
                 models={draft.models}
                 suggestedModelIds={suggestedModelIds}

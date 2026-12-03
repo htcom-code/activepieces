@@ -4108,5 +4108,15 @@
   "1 min ago": "1분 전",
   "{count} mins ago": "{count}분 전",
   "1 hour ago": "1시간 전",
-  "{count} hours ago": "{count}시간 전"
+  "{count} hours ago": "{count}시간 전",
+  "Load models from server": "서버에서 모델 불러오기",
+  "Models on the server": "서버의 모델",
+  "Activepieces asks this key's server for its model list, which also tests the connection.": "이 키의 서버에 모델 목록을 요청합니다. 연결 테스트도 함께 됩니다.",
+  "Connecting to the server…": "서버에 연결하는 중…",
+  "Could not list the models of this server.": "이 서버의 모델 목록을 가져오지 못했습니다.",
+  "serverChatModelsCount": "{count, plural, other {연결되었습니다. 서버에 채팅 모델이 #개 있습니다.}}",
+  "There is nothing to pick from. Add the model ids by hand instead.": "고를 수 있는 모델이 없습니다. 모델 ID를 직접 입력해 추가하세요.",
+  "No models match your search.": "검색과 일치하는 모델이 없습니다.",
+  "Test again": "다시 테스트",
+  "addPickedModelsCount": "{count, plural, =0 {모델 추가} other {모델 #개 추가}}"
 }
