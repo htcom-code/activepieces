@@ -6,7 +6,7 @@
 # lazy (dynamic import), so it never evaluates unless a chat job runs. Kept small on purpose.
 
 ### STAGE 1: Build (toolchain lives here only, never in the final image) ###
-FROM node:24.22.1-bookworm-slim AS build
+FROM node:24.22.3-bookworm-slim AS build
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends python3 g++ build-essential curl ca-certificates unzip git
@@ -51,11 +51,12 @@ RUN npx turbo run build --filter=@activepieces/engine && \
 RUN --mount=type=cache,target=/root/.bun/install/cache cd /usr/src && bun install isolated-vm@6.2.0
 
 ### STAGE 2: Run (minimal) ###
-FROM node:24.22.1-bookworm-slim AS run
+FROM node:24.22.3-bookworm-slim AS run
 
 # ca-certificates: TLS for piece downloads. procps: `ps`, which tree-kill spawns to reap the engine.
 # tini: PID 1 that reaps orphaned sandbox children; node as PID 1 never waits on them and they pile up as zombies.
 RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends ca-certificates procps tini && \
     rm -rf /var/lib/apt/lists/*
 

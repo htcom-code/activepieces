@@ -109,7 +109,7 @@ spec:
     spec:
       containers:
         - name: redis
-          image: redis:7.0.7
+          image: redis:8.8.4
           # The other shared singleton: BullMQ queue + per-app sync-response pub/sub + run-metadata
           # coalescing all land here, and 160 blocking-pop workers keep it busy even at idle. Redis
           # executes commands on one thread, so extra cores only help network I/O — io-threads spreads

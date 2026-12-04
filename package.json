@@ -9,7 +9,7 @@
     "deno"
   ],
   "redisMemoryServer": {
-    "version": "8.8.1"
+    "version": "8.8.4"
   },
   "scripts": {
     "prepare": "husky install || true",
@@ -39,7 +39,7 @@
     "agent-evals": "set -a && . ./.env.dev && set +a && tsx --tsconfig packages/server/worker/test/lib/agent-eval/cli/tsconfig.json packages/server/worker/test/lib/agent-eval/cli/index.ts",
     "agent-evals:ci": "if [ -f ./.env.dev ]; then set -a && . ./.env.dev && set +a; fi && vitest run --config packages/server/worker/vitest.config.ts packages/server/worker/test/lib/agent-eval",
     "evals": "tsx --tsconfig packages/server/worker/test/lib/evals/tsconfig.json packages/server/worker/test/lib/evals/cli.ts",
-    "agent-evals:live":"set -a && . ./.env.dev && set +a && tsx --tsconfig packages/server/worker/test/lib/agent-eval/cli/tsconfig.json packages/server/worker/test/lib/agent-eval/live/run.ts",
+    "agent-evals:live": "set -a && . ./.env.dev && set +a && tsx --tsconfig packages/server/worker/test/lib/agent-eval/cli/tsconfig.json packages/server/worker/test/lib/agent-eval/live/run.ts",
     "cli": "npx ts-node -r tsconfig-paths/register --project packages/cli/tsconfig.json  packages/cli/src/index.ts",
     "create-piece": "npx ts-node -r tsconfig-paths/register --project packages/cli/tsconfig.json  packages/cli/src/index.ts pieces create",
     "create-action": "npx ts-node -r tsconfig-paths/register --project packages/cli/tsconfig.json  packages/cli/src/index.ts actions create",
@@ -137,6 +137,15 @@
     "prosemirror-model": "1.25.12",
     "prosemirror-view": "1.41.9",
     "@tiptap/extension-bubble-menu": "3.30.5",
-    "@tiptap/extension-floating-menu": "3.30.5"
+    "@tiptap/extension-floating-menu": "3.30.5",
+    "brace-expansion@^5": "5.1.2",
+    "minimatch@^10": "10.2.6",
+    "picomatch@^4": "4.0.7",
+    "fast-xml-parser@^4": "4.5.7",
+    "fast-xml-parser@^5": "5.12.1",
+    "engine.io@^6": "6.6.13",
+    "ws@^8": "8.23.1",
+    "tar@^7": "7.5.24",
+    "zod@^4": "4.6.6"
   }
 }

@@ -94,7 +94,7 @@ jobs:
     if: needs.changes.outputs.all == 'true' || needs.changes.outputs.packages != '[]'
     services:
       redis:
-        image: redis:7-alpine
+        image: redis:8.8.4-alpine
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 10s
@@ -160,7 +160,7 @@ jobs:
             tasks: test-ee test-unit check-migrations
     services:
       redis:
-        image: redis:7-alpine
+        image: redis:8.8.4-alpine
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 10s
