@@ -109,7 +109,7 @@ services:
       - bench
 
   redis:
-    image: redis:7.0.7
+    image: redis:8.8.4
     networks:
       - bench
 

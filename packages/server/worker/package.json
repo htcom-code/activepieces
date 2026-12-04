@@ -31,7 +31,7 @@
     "nanoid": "3.3.18",
     "p-limit": "2.3.0",
     "proxy-chain": "2.7.1",
-    "socket.io": "4.7.5",
+    "socket.io": "4.8.4",
     "dotenv": "16.4.7",
     "socket.io-client": "4.8.1",
     "string-strip-html": "8.5.0",

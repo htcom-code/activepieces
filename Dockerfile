@@ -1,14 +1,15 @@
-FROM node:24.22.1-bookworm-slim AS base
+FROM node:24.22.3-bookworm-slim AS base
 
 # C.UTF-8 ships with Debian, so no locale generation is needed.
 # REDISMS_VERSION pins the Redis that redis-memory-server (AP_REDIS_TYPE=MEMORY)
 # compiles at image build and looks up at runtime — the default "stable" drifted
-# to Redis 8, whose in-tree modules need cmake/pkg-config and break the build;
-# Redis 7.x compiles with gcc/make alone. Keep this pin in the base stage so the
-# runtime binary-cache key matches the one baked at build.
+# to Redis 8.10, whose in-tree modules need cmake/pkg-config and break the build;
+# the 8.8.x line still compiles core-only with gcc/make. Keep it equal to
+# redisMemoryServer.version in the root package.json, and keep this pin in the
+# base stage so the runtime binary-cache key matches the one baked at build.
 ENV LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
-    REDISMS_VERSION=7.4.2
+    REDISMS_VERSION=8.8.4
 
 # Install all system dependencies in a single layer. No apt cache mounts: docker-clean in the
 # node base image wipes /var/cache/apt anyway, and a persisted /var/lib/apt/lists goes stale
@@ -16,6 +17,7 @@ ENV LANG=C.UTF-8 \
 # libcap2 is isolate's runtime lib (the isolate binaries ship prebuilt in api assets).
 # tini runs as PID 1 and reaps orphaned sandbox children; node as PID 1 never waits on them and they pile up as zombies.
 RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends \
         openssh-client \
         python3 \
@@ -64,7 +66,7 @@ ENV AP_DENO_PATH=/usr/local/bin/deno
 RUN --mount=type=cache,target=/root/.npm \
     npm install -g --no-fund --no-audit \
     node-gyp \
-    npm@11.11.0 \
+    npm@11.21.3 \
     esbuild@0.25.0
 
 # Install isolated-vm globally (needed for sandboxes)
